@@ -4,7 +4,8 @@ window.Desk = (() => {
   let ctx, bus, amp, muffle, side, live = [], lang = 'en', flat = false, playing = false, pos = 0, zero = 0, balance = 0, place = null, only = null, began = 0, token = 0;
   const mute = {}, heard = new Set(), buf = new Float32Array(1024);
   const tell = () => heard.forEach(f => f());
-  const file = n => raw[n] ??= fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[n]; throw e; });
+  // Browsers keep the mp3 files for a week. Raise v when a recording changes.
+  const file = n => raw[n] ??= fetch(`audio/${n}.mp3?v=2`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[n]; throw e; });
   const names = () => S.voice[lang].map((_, i) => `${lang}${flat ? '-flat' : ''}-${i}`);
   const get = async n => ready[n] ??= await ctx.decodeAudioData((await file(n)).slice(0));
 
