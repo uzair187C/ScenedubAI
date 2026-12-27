@@ -5,3 +5,18 @@ node_modules/
 *service-account*.json
 *adminsdk*.json
 __pycache__/
+
+# Private: this repository is public, so plans and business files stay out of it
+/context.md
+/RULES.md
+/docs/
+/skills/
+/scenedub/
+/private/
+/plans/
+*business*
+*monetization*
+*monetisation*
+*architecture*
+*roadmap*.md
+*contacts*

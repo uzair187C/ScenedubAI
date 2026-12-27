@@ -19,9 +19,9 @@ window.Desk = (() => {
   }
   function levels() {
     if (!ctx) return;
-    const set = (p, v) => p.setTargetAtTime(v, ctx.currentTime, .04), voice = balance > 0 ? 1 - balance : 1, scene = balance < 0 ? 1 + balance : 1, spot = (only === 'mother' && place) || { gain: .62, cut: 1500, pan: .55 };
+    const set = (p, v) => p.setTargetAtTime(v, ctx.currentTime, .04), voice = balance > 0 ? 1 - balance : 1, scene = balance < 0 ? 1 + balance : 1, spot = (only === 'mother' && place) || { gain: .8, cut: 2300, pan: .5 };
     for (const id of WHO) set(bus[id].gain, mute[id] ? 0 : voice * (id === 'mother' && !flat ? spot.gain : 1));
-    for (const id of ['room', 'glass']) set(bus[id].gain, mute[id] ? 0 : scene * (flat ? .1 : id === 'room' ? .8 : .7) * (only ? .35 : 1));
+    for (const id of ['room', 'glass']) set(bus[id].gain, mute[id] ? 0 : scene * (flat ? .1 : id === 'room' ? .5 : .6) * (only ? .35 : 1));
     set(muffle.frequency, flat ? 18000 : spot.cut); set(side.pan, flat ? 0 : spot.pan);
   }
   const start = (b, id, at, from) => { const n = ctx.createBufferSource(); n.buffer = b; n.connect(bus[id]); n.start(at, from); live.push({ n, id }); return n; };

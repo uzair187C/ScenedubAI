@@ -5,7 +5,7 @@
 - `web/waitlist.js`: the waitlist form. Google login comes from Firebase; entries are saved in Supabase.
 - `web/config.js`: the public Firebase and Supabase settings. An empty `supabaseUrl` means preview mode, where the form saves nothing and says so.
 - `supabase/migrations/`: the waitlist table. The site can only add people through `join_waitlist()`; nobody can read the list with the public key. Read it in the Supabase dashboard, under Table Editor.
-- `audio-tools/`: scripts that made the demo voices and sounds. Voices are Supertonic 3 (MIT) and Kokoro (Apache 2.0). Urdu is spoken by the Hindi model reading the same words.
+- `audio-tools/`: scripts that made the demo voices and sounds. The three characters were designed from written descriptions with Qwen3-TTS (Apache 2.0, `design_voices.py`), spoken in five languages with Chatterbox Multilingual (MIT, `speak_lines.py`) and placed in the site with `place_lines.py`. The flat voice-over is Supertonic 3 (MIT) and Kokoro (Apache 2.0). Urdu is spoken by the Hindi setting reading the same words.
 
 ## See it on your own computer
 Double-clicking `index.html` is not enough, because browsers block sound and 3D files opened that way. With Python installed, run `python -m http.server 8000` inside `web/` and open http://localhost:8000.

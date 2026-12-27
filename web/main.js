@@ -16,15 +16,28 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const wave = (v, W, H, k = 1) => { const n = v.length - 1, y = (x, s) => (H / 2 + s * Math.max(.8, x / 99 * H / 2 * k)).toFixed(1), x = i => (i / n * W).toFixed(1); return 'M' + v.map((a, i) => `${x(i)} ${y(a, -1)}`).join('L') + 'L' + v.map((a, i) => `${x(i)} ${y(a, 1)}`).reverse().join('L') + 'Z'; };
 const svg = (d, W, H, fill = '#fff') => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path fill="${fill}" d="${d}"/></svg>`;
 
+const canvas = (cv, cap = 2) => { const k = Math.min(cap, devicePixelRatio || 1), w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h, k]; };
+
 // ---- theme, menu, header -------------------------------------------------
 const isDark = () => document.documentElement.dataset.theme === 'dark';
-const themed = () => { const k = isDark(); document.documentElement.classList.toggle('dark', k); $('theme').setAttribute('aria-label', k ? 'Switch to light theme' : 'Switch to dark theme'); window.SceneDubLogo.all(); };
+// The faint lines behind the headline are the demo's own rain, one second of it per line.
+function weave() {
+  const [g, w, h, k] = canvas($('weave')), W = S.wave, rows = Math.ceil(h / k / 17); g.strokeStyle = css('--land-line'); g.lineWidth = k;
+  for (let r = 0; r < rows; r++) {
+    const fade = g.createLinearGradient(0, 0, w, 0), a = isDark() ? .5 : .55; g.globalAlpha = a;
+    for (const [p, o] of [[0, 1], [.2, .75], [.36, .12], [.64, .12], [.8, .75], [1, 1]]) fade.addColorStop(p, `color-mix(in srgb, ${css('--land-line')} ${o * 100}%, transparent)`);
+    g.strokeStyle = fade; g.beginPath();
+    for (let i = 0; i <= 160; i++) { const p = i / 160, v = W[(r * 25 + i) % W.length] / 99, y = (r + .5) * 17 * k - v * 13 * k + Math.sin(p * 5 + r * .22) * 9 * k; i ? g.lineTo(p * w, y) : g.moveTo(0, y); }
+    g.stroke();
+  }
+}
+const themed = () => { const k = isDark(); document.documentElement.classList.toggle('dark', k); $('theme').setAttribute('aria-label', k ? 'Switch to light theme' : 'Switch to dark theme'); window.SceneDubLogo.all(); weave(); };
 $('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark', go = () => { window.setTheme(t); themed(); }; document.startViewTransition && !still ? document.startViewTransition(go) : go(); });
 new MutationObserver(themed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); themed();
 const head = document.querySelector('header'), menu = o => { head.classList.toggle('open', o); $('burger').setAttribute('aria-expanded', o); };
 $('burger').addEventListener('click', () => menu(!head.classList.contains('open'))); $('menu').addEventListener('click', () => menu(false));
 addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
-const scrolled = () => head.classList.toggle('down', scrollY > 8); addEventListener('scroll', scrolled, { passive: true }); scrolled();
+const scrolled = () => head.classList.toggle('down', scrollY > 8); addEventListener('scroll', scrolled, { passive: true }); scrolled(); addEventListener('resize', weave);
 
 // ---- studio --------------------------------------------------------------
 $('cast').innerHTML = [...D.WHO.map(w => `<li><button type="button" data-mute="${w}" aria-pressed="false" style="--c:var(--${w})"><canvas data-bars="${w}" aria-hidden="true"></canvas><span><b>${NAMES[w]}</b><small>${FACTS[w][1]}</small></span><em>Mute</em></button></li>`), `<li><button type="button" data-mute="room" aria-pressed="false" style="--c:var(--room)"><canvas data-bars="room" aria-hidden="true"></canvas><span><b>Background</b><small>Never changed</small></span><em>Mute</em></button></li>`].join('');
@@ -81,7 +94,6 @@ $('reels').innerHTML = [['Short clips', 'One or two speakers, a few minutes long
 
 // ---- floor plan ------------------------------------------------------------
 const plan = $('plan'), WALL = 62, GAP = [23, 39], EAR = [17, 46], her = [84, 31]; let holding = false;
-const canvas = (cv, cap = 2) => { const k = Math.min(cap, devicePixelRatio || 1), w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h, k]; };
 function place() {
   const [x, y] = her, inside = x < WALL, door = [WALL, (GAP[0] + GAP[1]) / 2], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), d = inside ? far(her, EAR) : far(her, door) + far(door, EAR);
   const cross = inside ? 0 : EAR[1] + (y - EAR[1]) * (WALL - EAR[0]) / (x - EAR[0]), clear = inside || (cross > GAP[0] && cross < GAP[1]), near = inside ? 1 : Math.max(0, 1 - far(her, door) / 40);
