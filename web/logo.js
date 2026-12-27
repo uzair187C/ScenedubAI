@@ -12,23 +12,30 @@ window.SceneDubLogo = (() => {
   }
   function draw(cv) {
     const tone = document.documentElement.classList.contains('dark') ? '' : 'light', own = getComputedStyle(cv).color, flat = tone === 'flat';
-    const cap = +cv.dataset.cap, g = cv.getContext('2d'), dpr = Math.max(2, devicePixelRatio || 1);
+    const cap = +cv.dataset.cap, g = cv.getContext('2d'), dpr = devicePixelRatio || 1, over = Math.ceil(2 / dpr), snap = v => Math.round(v * dpr) / dpr;
     g.font = "400 100px Audiowide,system-ui,sans-serif";
     const size = 100 * cap / (g.measureText('H').actualBoundingBoxAscent || 72), font = `400 ${size}px Audiowide,system-ui,sans-serif`;
-    const h = cap * 1.62, zone = h * .68, ink = zone * .88, pad = 1, drop = cap * .13;
+    const h = cap * 1.62, zone = h * .68, pad = 1, drop = cap * .13;
+    // Leave room for the widest strand, so that no edge of the S is cut off.
+    const reach = Math.max(...Array.from({ length: 80 }, (_, i) => sRow(i / 79, i, 0, h)).flatMap(r => [-r.pts[0][0], r.pts[49][0]])), mid = snap(pad + reach + .5);
     g.font = font; const w1 = g.measureText('cenedub').width, w2 = g.measureText('.ai').width;
-    const x0 = ink + cap * .26, W = x0 + w1 + w2 + pad, base = h - drop + pad, H = base + Math.max(drop, h - base) + pad * 2;
-    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    g.scale(dpr, dpr); g.font = font;
+    const x0 = snap(mid + zone * .44 + cap * .26 - pad), W = x0 + w1 + w2 + pad, base = snap(h - drop + pad), H = base + Math.max(drop, h - base) + pad * 2;
+    // The canvas covers whole screen pixels and is drawn at a whole multiple of them, so the browser never stretches it.
+    const wide = Math.ceil(W * dpr), high = Math.ceil(H * dpr);
+    cv.width = wide * over; cv.height = high * over; cv.style.width = wide / dpr + 'px'; cv.style.height = high / dpr + 'px';
+    g.scale(dpr * over, dpr * over); g.font = font;
     for (let i = 0; i < 80; i++) {
       const p = i / 79, r = sRow(p, i, 0, h);
-      g.beginPath(); r.pts.forEach(([x, y], n) => n ? g.lineTo(pad + ink / 2 + x, pad + h / 2 + y) : g.moveTo(pad + ink / 2 + x, pad + h / 2 + y));
+      g.beginPath(); r.pts.forEach(([x, y], n) => n ? g.lineTo(mid + x, pad + h / 2 + y) : g.moveTo(mid + x, pad + h / 2 + y));
       g.strokeStyle = flat ? own : `rgba(${hue(p, tone === 'light' ? LIGHT : DARK).map(Math.round)},${r.alpha * .92})`; g.lineWidth = Math.max(r.lw * h / 72, .62); g.stroke();
     }
     g.fillStyle = flat ? own : tone === 'light' ? '#0c0e13' : '#f0f4ff'; g.fillText('cenedub', x0, base);
     g.fillStyle = flat ? own : tone === 'light' ? '#0082c8' : '#00c8ff'; g.fillText('.ai', x0 + w1, base);
   }
   const all = () => document.querySelectorAll('canvas.logo').forEach(draw);
+  // Draw again when the zoom or the screen changes.
+  const watch = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { all(); watch(); }, { once: true });
+  watch();
   document.fonts.load("400 48px Audiowide").catch(() => {}).finally(all);
   return { sRow, hue, all };
 })();
