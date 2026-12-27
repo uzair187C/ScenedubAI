@@ -149,3 +149,4 @@ footer{background:var(--panel);overflow:hidden}
 @media(max-width:420px){.cta{padding-inline:16px}header .cta{font-size:14.5px;padding-inline:13px}header .long{display:none}.icon{width:40px}.langs button{font-size:14px;padding-inline:5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .prose{max-width:720px;margin:0 auto;padding:64px 20px 120px;display:grid;gap:14px}.prose h1{font-size:clamp(42px,7vw,72px);margin-bottom:12px}.prose h2{font-size:24px;letter-spacing:-.02em;margin-top:22px}.prose p{font-size:18px;color:var(--soft)}
+.prose p a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
