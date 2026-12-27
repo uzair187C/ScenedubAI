@@ -2,22 +2,24 @@
 
 - `web/`: the whole site, plain HTML, CSS and JavaScript with no build step.
 - `web/audio.js` mixes the demo live. `web/forms.js` draws the 3D landscape from `web/sound.js` (measurements of the audio files). `web/vendor/three.slim.js` is three.js 0.187.0, bundled with esbuild from only the parts used.
-- `web/waitlist.js`: Google sign-in and the waitlist, through Firebase Authentication and Firestore.
-- `web/config.js`: the public Firebase web app settings. An empty `apiKey` means preview mode, where the form saves nothing and says so.
-- `firebase/firestore.rules`: visitors can add one entry each; nobody can list, change or delete entries through the site.
+- `web/waitlist.js`: the waitlist form. Google login comes from Firebase; entries are saved in Supabase.
+- `web/config.js`: the public Firebase and Supabase settings. An empty `supabaseUrl` means preview mode, where the form saves nothing and says so.
+- `supabase/migrations/`: the waitlist table. The site can only add people through `join_waitlist()`; nobody can read the list with the public key. Read it in the Supabase dashboard, under Table Editor.
 - `audio-tools/`: scripts that made the demo voices and sounds. Voices are Supertonic 3 (MIT) and Kokoro (Apache 2.0). Urdu is spoken by the Hindi model reading the same words.
 
 ## See it on your own computer
 Double-clicking `index.html` is not enough, because browsers block sound and 3D files opened that way. With Python installed, run `python -m http.server 8000` inside `web/` and open http://localhost:8000.
 
-## To go live
-1. The web app's settings are already in `web/config.js`.
-2. Turn on Authentication > Google, and create a Firestore database.
-3. Add a contact address to `web/privacy.html`.
-4. Run `firebase deploy` in this folder. It uses the `scenedub-ai` project from `.firebaserc`.
-5. Add scenedub.ai under Hosting > Custom domains and under Authentication > Authorized domains.
+## To put a new version online
+In the Firebase console, open Cloud Shell (the terminal button at the top) and run:
 
-The free Spark plan allows 360 MB of downloads a day on Hosting.
+```
+rm -rf ScenedubAI && git clone https://github.com/uzair187C/ScenedubAI.git && cd ScenedubAI && firebase deploy --only hosting
+```
+
+For scenedub.ai itself, add it under Hosting > Custom domains and under Authentication > Settings > Authorized domains.
+
+Firebase's free plan allows 360 MB of downloads a day. Supabase's free plan pauses a project after a week without activity and keeps no backups.
 
 ## Standing rules
 No faces, eyes or other facial features anywhere, including Google profile photos. Demos not made by the real pipeline are labelled concept demos.

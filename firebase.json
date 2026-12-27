@@ -1,5 +1,4 @@
 {
-  "firestore": { "rules": "firebase/firestore.rules" },
   "hosting": {
     "public": "web",
     "ignore": ["**/.*"],
@@ -9,5 +8,5 @@
       { "source": "**", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "X-Frame-Options", "value": "SAMEORIGIN" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }
     ]
   },
-  "emulators": { "auth": { "port": 9099 }, "firestore": { "port": 8080 }, "hosting": { "port": 5000 }, "ui": { "enabled": false }, "singleProjectMode": true }
+  "emulators": { "auth": { "port": 9099 }, "hosting": { "port": 5000 }, "ui": { "enabled": false }, "singleProjectMode": true }
 }

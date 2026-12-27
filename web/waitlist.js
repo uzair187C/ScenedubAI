@@ -1,38 +1,36 @@
-// The waitlist form. Uses Firebase when config.js is filled in; otherwise it is an honest preview.
+// The waitlist form. Google login comes from Firebase and entries are saved in Supabase.
+// When config.js is empty it is an honest preview.
 {
 const $ = id => document.getElementById(id);
-const config = window.SCENEDUB, live = Boolean(config?.apiKey), SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const config = window.SCENEDUB, live = Boolean(config?.supabaseUrl), SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 let user = null, loading = null;
 
 const say = (text, bad) => { $('msg').textContent = text; $('msg').classList.toggle('bad', Boolean(bad)); };
-const connect = () => loading ??= Promise.all(['app', 'auth', 'firestore-lite'].map(n => import(`${SDK}firebase-${n}.js`)))
-  .then(([app, auth, store]) => { const a = app.initializeApp(config); return { auth, store, session: auth.getAuth(a), db: store.getFirestore(a) }; })
+const connect = () => loading ??= Promise.all(['app', 'auth'].map(n => import(`${SDK}firebase-${n}.js`)))
+  .then(([app, auth]) => ({ auth, session: auth.getAuth(app.initializeApp(config.firebase)) }))
   .catch(e => { loading = null; throw e; });
 const joined = () => { $('form').classList.add('joined'); say('You’re on the waitlist. We’ll write to you when there is something to try.'); };
 
-async function setUser(u, fb) {
+function setUser(u) {
   user = u;
   $('google').hidden = $('mailbox').hidden = Boolean(u);
   $('signed').hidden = !u;
-  if (!u) return;
-  $('signed').textContent = `Signed in as ${u.email}. Choose your languages to finish.`;
-  const entry = await fb.store.getDoc(fb.store.doc(fb.db, 'waitlist', u.uid));
-  if (entry.exists()) { $('signed').textContent = `Signed in as ${u.email}.`; joined(); }
+  if (u) $('signed').textContent = `Signed in as ${u.email}. Choose your languages to finish.`;
 }
 
 if (!live) say('Preview: Google sign-in isn’t connected yet and nothing is saved.');
 else {
   // Load Firebase only when someone reaches the form, then pick up an earlier sign-in.
-  const near = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; near.disconnect(); connect().then(async fb => { await fb.session.authStateReady(); if (fb.session.currentUser && !user) await setUser(fb.session.currentUser, fb); }).catch(() => {}); }, { rootMargin: '400px' });
+  const near = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; near.disconnect(); connect().then(async fb => { await fb.session.authStateReady(); if (fb.session.currentUser && !user) setUser(fb.session.currentUser); }).catch(() => {}); }, { rootMargin: '400px' });
   near.observe($('form'));
 }
 
 $('google').addEventListener('click', async () => {
-  if (!live) return say('Google sign-in will work once the site is connected to Firebase.');
+  if (!live) return say('Google sign-in will work once the site is online.');
   try {
     const fb = await connect();
     const { user: u } = await fb.auth.signInWithPopup(fb.session, new fb.auth.GoogleAuthProvider());
-    say(''); await setUser(u, fb);
+    say(''); setUser(u);
   } catch (e) {
     if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return say('Google sign-in was closed. Try again, or use your email.');
     if (!user) say('Google sign-in didn’t open. Allow pop-ups and try again, or use your email.', true);
@@ -48,12 +46,13 @@ $('form').addEventListener('submit', async e => {
   if (!live) return say('The form works, but this is a preview, so your answers were not saved.');
   $('join').disabled = true; say('Adding you to the waitlist…');
   try {
-    const { store, db } = await connect(), list = store.collection(db, 'waitlist');
-    const entry = { email, from: $('from').value, into: $('into').value, owns: $('owns').value === 'own', wants: $('want').value.trim(), at: store.serverTimestamp() };
-    if (user) entry.uid = user.uid;
-    await store.setDoc(user ? store.doc(list, user.uid) : store.doc(list), entry);
+    const answer = await fetch(`${config.supabaseUrl}/rest/v1/rpc/join_waitlist`, {
+      method: 'POST', headers: { apikey: config.supabaseKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ email, from_lang: $('from').value, into_lang: $('into').value, owns_video: $('owns').value === 'own', wants: $('want').value.trim() }),
+    });
+    if (!answer.ok) throw Error(answer.status);
     joined();
-  } catch { say('We couldn’t save that. Check your connection and try again.', true); }
+  } catch { say('We couldn’t save that, so you’re not on the waitlist yet. Check your connection and try again.', true); }
   $('join').disabled = false;
 });
 }
