@@ -21,23 +21,16 @@ const canvas = (cv, cap = 2) => { const k = Math.min(cap, devicePixelRatio || 1)
 // ---- theme, menu, header -------------------------------------------------
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 // The faint lines behind the headline are the demo's own rain, one second of it per line.
-function weave() {
-  const [g, w, h, k] = canvas($('weave')), W = S.wave, rows = Math.ceil(h / k / 17); g.strokeStyle = css('--land-line'); g.lineWidth = k;
-  for (let r = 0; r < rows; r++) {
-    const fade = g.createLinearGradient(0, 0, w, 0), a = isDark() ? .5 : .55; g.globalAlpha = a;
-    for (const [p, o] of [[0, 1], [.2, .75], [.36, .12], [.64, .12], [.8, .75], [1, 1]]) fade.addColorStop(p, `color-mix(in srgb, ${css('--land-line')} ${o * 100}%, transparent)`);
-    g.strokeStyle = fade; g.beginPath();
-    for (let i = 0; i <= 160; i++) { const p = i / 160, v = W[(r * 25 + i) % W.length] / 99, y = (r + .5) * 17 * k - v * 13 * k + Math.sin(p * 5 + r * .22) * 9 * k; i ? g.lineTo(p * w, y) : g.moveTo(0, y); }
-    g.stroke();
-  }
-}
-const themed = () => { const k = isDark(); document.documentElement.classList.toggle('dark', k); $('theme').setAttribute('aria-label', k ? 'Switch to light theme' : 'Switch to dark theme'); window.SceneDubLogo.all(); weave(); };
+const themed = () => { const k = isDark(); document.documentElement.classList.toggle('dark', k); $('theme').setAttribute('aria-label', k ? 'Switch to light theme' : 'Switch to dark theme'); window.SceneDubLogo.all(); };
 $('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark', go = () => { window.setTheme(t); themed(); }; document.startViewTransition && !still ? document.startViewTransition(go) : go(); });
 new MutationObserver(themed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); themed();
 const head = document.querySelector('header'), menu = o => { head.classList.toggle('open', o); $('burger').setAttribute('aria-expanded', o); };
 $('burger').addEventListener('click', () => menu(!head.classList.contains('open'))); $('menu').addEventListener('click', () => menu(false));
 addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
-const scrolled = () => head.classList.toggle('down', scrollY > 8); addEventListener('scroll', scrolled, { passive: true }); scrolled(); addEventListener('resize', weave);
+const scrolled = () => head.classList.toggle('down', scrollY > 8); addEventListener('scroll', scrolled, { passive: true }); scrolled();
+// One "Join the waitlist" button at a time: the header's waits while the first section's button or the form is on screen.
+const joins = new Set(), oneJoin = new IntersectionObserver(es => { for (const e of es) joins[e.isIntersecting ? 'add' : 'delete'](e.target); head.classList.toggle('quiet', joins.size > 0); }, { rootMargin: '-72px 0px 0px' });
+oneJoin.observe(document.querySelector('.lead .cta')); oneJoin.observe($('form'));
 
 // ---- studio --------------------------------------------------------------
 $('cast').innerHTML = [...D.WHO.map(w => `<li><button type="button" data-mute="${w}" aria-pressed="false" style="--c:var(--${w})"><canvas data-bars="${w}" aria-hidden="true"></canvas><span><b>${NAMES[w]}</b><small>${FACTS[w][1]}</small></span><em>Mute</em></button></li>`), `<li><button type="button" data-mute="room" aria-pressed="false" style="--c:var(--room)"><canvas data-bars="room" aria-hidden="true"></canvas><span><b>Background</b><small>Never changed</small></span><em>Mute</em></button></li>`].join('');

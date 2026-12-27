@@ -11,20 +11,20 @@
 <script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@500&family=Noto+Sans+KR:wght@500&family=Noto+Sans+SC:wght@500&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<header id="top">
+<header id="top" class="quiet">
   <a href="#top" class="home" aria-label="SceneDub.ai, top of page"><canvas class="logo" data-cap="17"></canvas></a>
   <nav id="menu" aria-label="Main"><a href="#sound">The sound</a><a href="#voices">Voices</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a><a href="#work">Work with us</a></nav>
   <div class="acts">
-  <button id="theme" class="icon" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="moon" d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/><g class="sun"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></g></svg></button>
   <a class="cta" href="#waitlist" aria-label="Join the waitlist">Join<span class="long">&nbsp;the waitlist</span></a>
+  <button id="theme" class="icon" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="moon" d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/><g class="sun"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></g></svg></button>
   <button id="burger" class="icon" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
   </div>
 </header>
 <main>
-<section class="lead"><canvas id="weave" aria-hidden="true"></canvas><h1>Dub the voices.<br>Keep the scene.</h1><p>Every character gets a fitting voice in your language. The rain, the fire and the breaking glass stay exactly as they were recorded.</p><a class="cta" href="#waitlist">Join the waitlist</a></section>
+<section class="lead"><h1>Dub the voices.<br>Keep the scene.</h1><p>Every character gets a fitting voice in your language. The rain, the fire and the breaking glass stay exactly as they were recorded.</p><a class="cta" href="#waitlist">Join the waitlist</a></section>
 
 <section class="mac" aria-label="Dubbing studio demo">
   <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><b>Rainy night, scene 4</b><div class="seg" role="group" aria-label="Kind of dub"><button type="button" data-flat="0" aria-pressed="true">SceneDub</button><button type="button" data-flat="1" aria-pressed="false">Flat voice-over</button></div></div>
@@ -94,7 +94,7 @@
   <nav aria-label="The product"><h3>The product</h3><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a><a href="#waitlist">Waitlist</a><a href="#work">Work with us</a><a href="privacy.html">Privacy</a></nav></div>
   <p class="credit">Demo voices: Qwen3-TTS (Apache 2.0) and Chatterbox (MIT) for the characters, Supertonic 3 by Supertone (MIT) and Kokoro (Apache 2.0) for the flat voice-over. No real person’s voice was copied. 3D drawing: three.js (MIT).</p></footer>
 
-<script src="sound.js?v=2"></script><script src="logo.js"></script><script src="rain.js"></script><script src="audio.js?v=2"></script><script src="main.js?v=2"></script><script src="config.js"></script><script src="waitlist.js"></script><script src="work.js"></script>
+<script src="sound.js?v=2"></script><script src="logo.js"></script><script src="rain.js"></script><script src="audio.js?v=2"></script><script src="main.js?v=3"></script><script src="config.js"></script><script src="waitlist.js"></script><script src="work.js"></script>
 <script type="module">
 import { landscape, run } from './forms.js';
 try {
