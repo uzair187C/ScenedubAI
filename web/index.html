@@ -11,12 +11,12 @@
 <script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@500&family=Noto+Sans+KR:wght@500&family=Noto+Sans+SC:wght@500&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header id="top">
   <a href="#top" class="home" aria-label="SceneDub.ai, top of page"><canvas class="logo" data-cap="17"></canvas></a>
-  <nav id="menu" aria-label="Main"><a href="#sound">The sound</a><a href="#voices">Voices</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a></nav>
+  <nav id="menu" aria-label="Main"><a href="#sound">The sound</a><a href="#voices">Voices</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a><a href="#work">Work with us</a></nav>
   <div class="acts">
   <button id="theme" class="icon" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="moon" d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/><g class="sun"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></g></svg></button>
   <a class="cta" href="#waitlist" aria-label="Join the waitlist">Join<span class="long">&nbsp;the waitlist</span></a>
@@ -72,16 +72,29 @@
     <div><label for="into">I want them in</label><select id="into"><option value="">Choose a language</option><option>Urdu</option><option>English</option><option>Hindi</option><option>Arabic</option><option>Turkish</option><option>Spanish</option><option>Another language</option></select></div></div>
     <div><label for="owns">Whose video is it?</label><select id="owns"><option value="">Choose one</option><option value="own">Mine, or I have the rights to it</option><option value="watch">Something I want to watch</option></select></div>
     <div><label for="want">What would you dub first? (optional)</label><input id="want" maxlength="300" placeholder="A drama, a lecture, your own videos"></div>
-    <button class="cta" id="join">Join the waitlist</button><p id="msg" role="status"></p><p class="small">We use your email only to write to you about SceneDub.ai. <a href="privacy.html">Read the privacy page</a></p>
+    <button class="cta" id="join">Join the waitlist</button><p id="msg" class="msg" role="status"></p><p class="small">We use your email only to write to you about SceneDub.ai. <a href="privacy.html">Read the privacy page</a></p>
+  </form></section>
+<section id="work" class="access work"><div class="stick"><h2>Work with us</h2><p>Want to build this with us, get something dubbed, or talk about dubbing for your studio or company? Tell us what you have in mind. Suggestions are welcome too.</p><p>SceneDub.ai is still being built, so this starts a conversation. It isn’t an order or a contract.</p></div>
+  <form id="enquiry" novalidate>
+    <fieldset class="kinds"><legend>What is this about?</legend>
+      <label><input type="radio" name="kind" value="collaboration" checked><span>Collaboration</span></label>
+      <label><input type="radio" name="kind" value="project"><span>A dubbing project</span></label>
+      <label><input type="radio" name="kind" value="business"><span>Studio or business</span></label>
+      <label><input type="radio" name="kind" value="suggestion"><span>A suggestion</span></label></fieldset>
+    <div class="pair"><div><label for="work-name">Your name</label><input id="work-name" name="name" autocomplete="name" maxlength="100"></div>
+    <div><label for="work-email">Email</label><input id="work-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></div></div>
+    <div><label for="work-org">Company, studio or channel (optional)</label><input id="work-org" name="organisation" autocomplete="organization" maxlength="120"></div>
+    <div><label for="work-message">What would you like to do together?</label><textarea id="work-message" name="message" rows="5" maxlength="2000"></textarea></div>
+    <button class="cta">Send</button><p class="msg" role="status"></p><p class="small">We use this only to reply to you and to improve SceneDub.ai. <a href="privacy.html">Read the privacy page</a></p>
   </form></section>
 </main>
 <footer><canvas id="tide" aria-hidden="true"></canvas>
   <div class="cols"><div><canvas class="logo" data-cap="26" role="img" aria-label="SceneDub.ai"></canvas><p>Dubbing that changes the voices and leaves the scene alone. In development.</p></div>
   <nav aria-label="The demo"><h3>The demo</h3><a href="#sound">The scene as sound</a><a href="#voices">Voices in five languages</a><a href="#plan">Move a voice</a></nav>
-  <nav aria-label="The product"><h3>The product</h3><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a><a href="#waitlist">Waitlist</a><a href="privacy.html">Privacy</a></nav></div>
+  <nav aria-label="The product"><h3>The product</h3><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a><a href="#waitlist">Waitlist</a><a href="#work">Work with us</a><a href="privacy.html">Privacy</a></nav></div>
   <p class="credit">Demo voices: Qwen3-TTS (Apache 2.0) and Chatterbox (MIT) for the characters, Supertonic 3 by Supertone (MIT) and Kokoro (Apache 2.0) for the flat voice-over. No real person’s voice was copied. 3D drawing: three.js (MIT).</p></footer>
 
-<script src="sound.js?v=2"></script><script src="logo.js"></script><script src="rain.js"></script><script src="audio.js?v=2"></script><script src="main.js?v=2"></script><script src="config.js"></script><script src="waitlist.js"></script>
+<script src="sound.js?v=2"></script><script src="logo.js"></script><script src="rain.js"></script><script src="audio.js?v=2"></script><script src="main.js?v=2"></script><script src="config.js"></script><script src="waitlist.js"></script><script src="work.js"></script>
 <script type="module">
 import { landscape, run } from './forms.js';
 try {
