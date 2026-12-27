@@ -23,3 +23,7 @@ Firebase's free plan allows 360 MB of downloads a day. Supabase's free plan paus
 
 ## Standing rules
 No faces, eyes or other facial features anywhere, including Google profile photos. Demos not made by the real pipeline are labelled concept demos.
+
+## Keeping the waitlist awake
+
+Supabase pauses free projects that are quiet for about a week. `.github/workflows/keep-database-awake.yml` sends it a few harmless requests every six hours and fails visibly if the database does not answer.

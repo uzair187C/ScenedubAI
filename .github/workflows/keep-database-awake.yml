@@ -1,0 +1,54 @@
+# Supabase pauses a free project after about a week with too few database requests, and the waitlist would stop.
+# This sends a few requests every six hours. Each uses an address that is not an email, so the
+# database itself refuses it (error 23514): that proves it is awake and adds nobody to the waitlist.
+# If the database does not answer that way, the run fails and shows red in the Actions tab.
+name: Keep the waitlist database awake
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/keep-database-awake.yml', 'web/config.js']
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency: keep-database-awake
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ask the database three times
+        run: |
+          url=$(sed -n "s/.*supabaseUrl: '\(.*\)',.*/\1/p" web/config.js)
+          key=$(sed -n "s/.*supabaseKey: '\(.*\)',.*/\1/p" web/config.js)
+          ask() {
+            curl -sS --max-time 30 "$url/rest/v1/rpc/join_waitlist" \
+              -H "apikey: $key" -H 'Content-Type: application/json' \
+              -d '{"email":"not an email, daily check","from_lang":"-","into_lang":"-","owns_video":false}'
+          }
+          for n in 1 2 3; do
+            for try in 1 2 3; do
+              answer=$(ask) || answer=
+              [[ $answer == *'"code":"23514"'* ]] && break
+              echo "No proper answer yet: $answer"
+              [[ $try == 3 ]] && { echo "::error::The waitlist database did not answer. Check whether the Supabase project is paused."; exit 1; }
+              sleep 20
+            done
+            echo "Request $n: the database answered."
+            sleep 5
+          done
+
+      # GitHub stops schedules in public repos after 60 days without activity. Enabling the workflow again restarts that count.
+      - name: Keep this schedule switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keep-database-awake.yml/enable"
