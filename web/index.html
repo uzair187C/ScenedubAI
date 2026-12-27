@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SceneDub.ai</title>
+<meta name="description" content="SceneDub.ai is building video dubbing that gives every character a fitting voice in your language and leaves the rest of the sound alone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="SceneDub.ai: dub the voices, keep the scene">
+<meta property="og:description" content="Video dubbing that gives every character a fitting voice in your language and leaves the rest of the sound alone. In development.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Geist:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@500&family=Noto+Sans+KR:wght@500&family=Noto+Sans+SC:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <a href="#top" class="home" aria-label="SceneDub.ai, top of page"><canvas class="logo" data-cap="17"></canvas></a>
+  <nav id="menu" aria-label="Main"><a href="#sound">The sound</a><a href="#voices">Voices</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a></nav>
+  <div class="acts">
+  <button id="theme" class="icon" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="moon" d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/><g class="sun"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></g></svg></button>
+  <a class="cta" href="#waitlist" aria-label="Join the waitlist">Join<span class="long">&nbsp;the waitlist</span></a>
+  <button id="burger" class="icon" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</header>
+<main>
+<section class="lead"><h1>Dub the voices.<br>Keep the scene.</h1><p>Every character gets a fitting voice in your language. The rain, the fire and the breaking glass stay exactly as they were recorded.</p><a class="cta" href="#waitlist">Join the waitlist</a></section>
+
+<section class="mac" aria-label="Dubbing studio demo">
+  <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><b>Rainy night, scene 4</b><div class="seg" role="group" aria-label="Kind of dub"><button type="button" data-flat="0" aria-pressed="true">SceneDub</button><button type="button" data-flat="1" aria-pressed="false">Flat voice-over</button></div></div>
+  <div class="side"><h2>Characters</h2><ul id="cast"></ul></div>
+  <div class="view"><canvas class="rain"></canvas><button id="big" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg><span>Play with sound</span></button><p class="sub" id="sub"><span id="who"></span><span id="line"></span></p></div>
+  <div class="tools"><button id="play" class="round" type="button" aria-label="Play"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="p1" d="M7 4.500v15l12.500-7.500z"/><path class="p2" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button><span id="clock">0:00</span><canvas id="meter" aria-hidden="true"></canvas><div class="langs seg" role="group" aria-label="Language of the voices"></div></div>
+  <div class="time"><div id="rows"></div><input id="seek" type="range" min="0" max="16" step="0.05" value="0" aria-label="Position in the scene"></div>
+</section>
+<p class="tiny">A concept demo, not our product yet. We wrote the scene, made the rain, fire and glass in code, and used open-source computer voices.</p>
+
+<section id="sound" class="land">
+  <div class="head"><h2>Change the language. Only the voices move.</h2><p>This is the sound of the scene above, from start to finish. The coloured peaks are people speaking. The grey lines are the rain, the fire and the glass. Pick another language and see what stays put.</p></div>
+  <div class="stage"><canvas id="land" tabindex="0" role="img" aria-label="3D landscape made from the demo sound. Drag or use the arrow keys to turn it."></canvas><div id="tags" aria-hidden="true"></div></div>
+  <div class="under"><button class="cta js-play" type="button">Play the scene</button><div class="langs seg" role="group" aria-label="Language of the voices"></div><span class="hint">Drag to turn it</span></div>
+</section>
+
+<section id="voices" class="voices">
+  <div class="head"><h2>Still a grandfather in every language</h2><p>A dub fails when an old man suddenly sounds thirty. Each character needs a voice of the right age and manner in every language. Press any line to hear it.</p></div>
+  <div id="table"></div>
+</section>
+
+<section class="try">
+  <div class="plan"><h2>Move her. The voice moves too.</h2><p>Drag the mother around the house. Behind the wall she gets muffled, and near the door she comes back.</p><canvas id="plan" tabindex="0" role="application" aria-label="Floor plan. Use the arrow keys to move the mother's voice."></canvas><div class="under"><button class="cta" id="hearher" type="button">Hear her</button><span id="spot" role="status"></span></div></div>
+  <div class="blend"><h2>Pull the scene apart</h2><p>Voices on one side, everything else on the other. A good dub needs both, cleanly split.</p><canvas id="split" aria-hidden="true"></canvas><input id="balance" type="range" min="-1" max="1" step="0.02" value="0" aria-label="Balance between voices and background"><div class="ends"><span>Only voices</span><span>Only the room</span></div><div class="under"><button class="cta js-play" type="button">Play the scene</button></div></div>
+</section>
+
+<section id="how" class="how"><div class="stick"><h2>How it will work</h2><p>A video goes through five steps, in this order. The pictures are drawn from the demo scene.</p></div><ol id="steps"></ol></section>
+
+<section id="roadmap" class="road"><div class="head"><h2>Short clips first, then dramas, then films</h2><p>Each step is harder than the last, so we take them in order. The length of the wave shows how much there is to dub.</p></div><div id="reels"></div></section>
+
+<section id="questions" class="faq"><h2>Questions</h2><div>
+  <details open><summary>Can I use SceneDub.ai today?</summary><p>Not yet. We are building the first prototype. Join the waitlist and we’ll write to you when there is something worth trying.</p></details>
+  <details><summary>Which languages will come first?</summary><p>We haven’t fixed the list. The languages you choose in the waitlist form will help decide it.</p></details>
+  <details><summary>What will it cost?</summary><p>Prices aren’t set. We expect plans to depend on video length, number of characters, language and quality.</p></details>
+  <details><summary>Will you copy the actor’s real voice?</summary><p>Not by default. We plan to match each character with a voice that suits them, and to clone a real person’s voice only with their consent.</p></details>
+  <details><summary>Is the demo real dubbing?</summary><p>No. It shows the result we are working toward. The voices come from open-source text-to-speech models, and we placed them in the scene by hand.</p></details>
+</div></section>
+
+<section id="waitlist" class="access"><div class="stick"><h2>Join the waitlist</h2><p>There is nothing to try yet. Leave your email and we’ll write to you when the first version is ready. Your answers help us choose which languages to start with.</p></div>
+  <form id="form" novalidate>
+    <button type="button" id="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.500c0-1.600-.2-3.100-.4-4.500H24v9h12.900c-.6 3-2.200 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.500z"/><path fill="#FBBC05" d="M10.500 28.600c-.5-1.500-.8-3-.8-4.600s.3-3.100.8-4.600l-8-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg><span>Continue with Google</span></button>
+    <p id="signed" hidden></p>
+    <div id="mailbox"><label for="email">Or use your email</label><input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></div>
+    <div class="pair"><div><label for="from">I watch videos in</label><select id="from"><option value="">Choose a language</option><option>Korean</option><option>Chinese</option><option>English</option><option>Turkish</option><option>Japanese</option><option>Hindi</option><option>Arabic</option><option>Another language</option></select></div>
+    <div><label for="into">I want them in</label><select id="into"><option value="">Choose a language</option><option>Urdu</option><option>English</option><option>Hindi</option><option>Arabic</option><option>Turkish</option><option>Spanish</option><option>Another language</option></select></div></div>
+    <div><label for="owns">Whose video is it?</label><select id="owns"><option value="">Choose one</option><option value="own">Mine, or I have the rights to it</option><option value="watch">Something I want to watch</option></select></div>
+    <div><label for="want">What would you dub first? (optional)</label><input id="want" maxlength="300" placeholder="A drama, a lecture, your own videos"></div>
+    <button class="cta" id="join">Join the waitlist</button><p id="msg" role="status"></p><p class="small">We use your email only to write to you about SceneDub.ai. <a href="privacy.html">Read the privacy page</a></p>
+  </form></section>
+</main>
+<footer><canvas id="tide" aria-hidden="true"></canvas>
+  <div class="cols"><div><canvas class="logo" data-cap="26" role="img" aria-label="SceneDub.ai"></canvas><p>Dubbing that changes the voices and leaves the scene alone. In development.</p></div>
+  <nav aria-label="The demo"><h3>The demo</h3><a href="#sound">The scene as sound</a><a href="#voices">Voices in five languages</a><a href="#plan">Move a voice</a></nav>
+  <nav aria-label="The product"><h3>The product</h3><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a><a href="#waitlist">Waitlist</a><a href="privacy.html">Privacy</a></nav></div>
+  <p class="credit">Demo voices: Supertonic 3 by Supertone (MIT) and Kokoro (Apache 2.0). 3D drawing: three.js (MIT).</p></footer>
+
+<script src="sound.js"></script><script src="logo.js"></script><script src="rain.js"></script><script src="audio.js"></script><script src="main.js"></script><script src="config.js"></script><script src="waitlist.js"></script>
+<script type="module">
+import { landscape, run } from './forms.js';
+try {
+  landscape(document.getElementById('land'), document.getElementById('tags'));
+  run();
+} catch (e) { document.documentElement.classList.add('no3d'); console.warn('3D is not available', e); }
+</script>
+</body></html>

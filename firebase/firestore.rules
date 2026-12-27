@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Visitors can add one entry. Nobody can list, change or delete entries through the website.
+    match /waitlist/{id} {
+      function text(v, max) { return v is string && v.size() <= max; }
+      function valid(d) {
+        return d.keys().hasAll(['email', 'from', 'into', 'owns', 'wants', 'at'])
+          && d.keys().hasOnly(['email', 'from', 'into', 'owns', 'wants', 'at', 'uid'])
+          && text(d.email, 254) && d.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+          && text(d.from, 40) && d.from.size() > 0
+          && text(d.into, 40) && d.into.size() > 0
+          && d.owns is bool && text(d.wants, 300) && d.at == request.time;
+      }
+      // With an email only
+      function visitor(d) { return request.auth == null && !('uid' in d); }
+      // Signed in with Google: the entry carries their own id and email
+      function member(d) {
+        return request.auth != null && id == request.auth.uid && d.uid == id
+          && d.email.lower() == request.auth.token.email.lower();
+      }
+      allow create: if valid(request.resource.data)
+        && (visitor(request.resource.data) || member(request.resource.data));
+      allow get: if request.auth != null && id == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Scenedub.ai</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#06080E;}
+canvas{position:fixed;inset:0;width:100%;height:100%;}
+#loader{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  z-index:100;color:rgba(0,200,255,.35);font-size:11px;letter-spacing:.35em;
+  font-family:system-ui,sans-serif;text-transform:uppercase;
+}
+.ui{
+  position:fixed;bottom:32px;left:0;right:0;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  z-index:10;pointer-events:none;
+}
+.btns{display:flex;gap:10px;pointer-events:all;}
+button{
+  font-size:10px;font-weight:500;letter-spacing:.07em;padding:9px 22px;
+  border-radius:8px;cursor:pointer;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);color:rgba(240,244,255,.32);
+  font-family:system-ui,sans-serif;
+}
+button:hover{background:rgba(255,255,255,.08);color:rgba(240,244,255,.72);}
+.bp{background:rgba(0,200,255,.05);border-color:rgba(0,200,255,.18);color:rgba(0,200,255,.58);}
+.bp:hover{background:rgba(0,200,255,.11);color:#00C8FF;}
+#msg{height:12px;font-size:9px;letter-spacing:.06em;
+  color:rgba(0,200,255,.48);font-family:system-ui,sans-serif;}
+</style>
+</head>
+<body>
+
+<div id="loader">Loading…</div>
+<canvas id="c"></canvas>
+<div class="ui" id="ui" style="display:none">
+  <div class="btns">
+    <button onclick="dlPNG()">↓ Download Logo</button>
+    <button onclick="dlS()">↓ Download S</button>
+
+  </div>
+  <div id="msg"></div>
+</div>
+
+<script>
+const cv  = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio||1, 2);
+const ofc = document.createElement('canvas');
+const ofx = ofc.getContext('2d');
+
+// ── Palette ───────────────────────────────────────────────────────────────────
+const PAL=[[240,244,255],[0,200,255],[123,94,167]];
+const getCol=p=>{
+  const i=p<.5?0:1,j=i+1,t=p<.5?p*2:(p-.5)*2;
+  return PAL[i].map((v,k)=>v+(PAL[j][k]-v)*t);
+};
+const rgba=([r,g,b],a)=>`rgba(${r|0},${g|0},${b|0},${a.toFixed(3)})`;
+
+// ── S shape — locked ratios, never change ─────────────────────────────────────
+const S_SCALE=1.85; // S_H = capH × 1.85
+const SZ_R=0.68;    // zone width = S_H × 0.68
+const SP_R=0.20;    // SPINE = zone × 0.20
+const SW_R=0.60;    // SEG_W = zone × 0.60
+const GP_R=0.15;    // gap to 'c' = zone × 0.15
+const N_ROWS=80, W_AMP=1.3, W_BASE=2.6;
+
+let W,H,F1,F2,capH,S_H,SZW,SPINE,SEG_W,GAP;
+let OFC_W,OFC_H,OFC_X,OFC_Y,SCXo,SCYo;
+let ch1=[],ch2=[],OX,BL,T=0;
+
+function setup(){
+  W=window.innerWidth; H=window.innerHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+
+  const m=document.createElement('canvas').getContext('2d');
+  let fs=Math.min(54,H*0.086);
+
+  // Audiowide is a display font — slightly wider than average
+  const getW=fs=>{
+    m.font=`400 ${fs}px 'Audiowide',system-ui,sans-serif`;
+    const cH=m.measureText('H').actualBoundingBoxAscent||fs*.72;
+    const szw=cH*S_SCALE*SZ_R;
+    let w=szw+szw*GP_R;
+    for(const c of 'cenedub.ai'){m.font=`400 ${fs}px 'Audiowide',system-ui,sans-serif`;w+=m.measureText(c).width;}
+    return{w,cH};
+  };
+
+  let{w:tw,cH}=getW(fs);
+  if(tw>W*.88){fs=fs*W*.88/tw;({w:tw,cH}=getW(fs));}
+
+  // Single weight — Audiowide only has regular (400)
+  F1=`400 ${fs}px 'Audiowide',system-ui,sans-serif`;
+  // ".ai" slightly smaller for hierarchy
+  F2=`400 ${fs}px 'Audiowide',system-ui,sans-serif`;
+  capH=cH;
+
+  S_H=capH*S_SCALE;
+  SZW=S_H*SZ_R;
+  SPINE=SZW*SP_R;
+  SEG_W=SZW*SW_R;
+  GAP=SZW*GP_R;
+
+  const PAD=36;
+  OFC_W=Math.ceil(SZW+PAD*2); OFC_H=Math.ceil(S_H+PAD*2);
+  ofc.width=OFC_W*DPR; ofc.height=OFC_H*DPR;
+  ofx.setTransform(DPR,0,0,DPR,0,0);
+  SCXo=OFC_W/2; SCYo=OFC_H/2;
+
+  let x=SZW+GAP; ch1=[]; ch2=[];
+  for(const c of 'cenedub'){m.font=F1;ch1.push({ch:c,x});x+=m.measureText(c).width;}
+  for(const c of '.ai')    {m.font=F2;ch2.push({ch:c,x});x+=m.measureText(c).width;}
+  OX=(W-x)/2; BL=H/2+capH*.45;
+  OFC_X=OX+SZW/2-OFC_W/2;
+  OFC_Y=(BL-capH/2)-OFC_H/2;
+}
+
+function drawSOn(c,cx,cy,aScale,lw){
+  for(let i=0;i<N_ROWS;i++){
+    const p=i/(N_ROWS-1);
+    const y=cy-S_H/2+p*S_H;
+    const xSp=cx-SPINE*Math.sin(2*Math.PI*p);
+    const env=Math.sin(p*Math.PI);
+    const lobe=Math.pow(Math.abs(Math.sin(2*Math.PI*p)),2.2);
+    const sw=SEG_W*(.52+.48*Math.sqrt(env));
+    const wa=W_AMP*(.28+.72*env);
+    const a=aScale*(.48+.52*lobe);
+    const freq=W_BASE+.28*Math.sin(p*4.7+1.3);
+    const col=getCol(p);
+    c.beginPath();
+    for(let j=0;j<50;j++){
+      const t=j/49,px=xSp-sw/2+t*sw;
+      const py=y+wa*Math.sin(freq*Math.PI*2*t+p*9.2+T*1.85+i*.04);
+      j?c.lineTo(px,py):c.moveTo(px,py);
+    }
+    c.strokeStyle=rgba(col,a);
+    c.lineWidth=lw*(.45+.55*env);
+    c.stroke();
+  }
+}
+
+function frame(){
+  ctx.fillStyle='#06080E';
+  ctx.fillRect(0,0,W,H);
+
+  // Ambient radial glow
+  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.42);
+  g.addColorStop(0,'rgba(10,20,60,.36)');
+  g.addColorStop(1,'rgba(6,8,14,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  // S on offscreen, blit with bloom to main
+  ofx.clearRect(0,0,OFC_W,OFC_H);
+  drawSOn(ofx,SCXo,SCYo,0.92,0.85);
+  [{b:10,a:.35},{b:5,a:.24},{b:2,a:.17},{b:.8,a:.11}].forEach(({b,a})=>{
+    ctx.save();ctx.filter=`blur(${b}px)`;ctx.globalAlpha=a;
+    ctx.drawImage(ofc,OFC_X,OFC_Y,OFC_W,OFC_H);ctx.restore();
+  });
+  ctx.drawImage(ofc,OFC_X,OFC_Y,OFC_W,OFC_H);
+
+  // Wordmark
+  ctx.font=F1; ctx.fillStyle='#F0F4FF';
+  for(const{ch,x} of ch1) ctx.fillText(ch,OX+x,BL);
+  ctx.font=F2; ctx.fillStyle='#00C8FF';
+  for(const{ch,x} of ch2) ctx.fillText(ch,OX+x,BL);
+
+
+
+  T+=.006;
+  requestAnimationFrame(frame);
+}
+
+// Load Audiowide explicitly before starting
+document.fonts.load(`400 48px 'Audiowide'`).catch(()=>{}).finally(()=>{
+  document.getElementById('loader').style.display='none';
+  document.getElementById('ui').style.display='flex';
+  setup();
+  window.addEventListener('resize',setup);
+  frame();
+});
+</script>
+
+<script>
+function dlPNG(){
+  // Render logo at 4× scale onto a tight-cropped offscreen canvas
+  // so the downloaded PNG is crisp at any size — no quality loss when cropped
+  const EXPORT_SCALE = 4;
+  // Logo bounding box in screen coords
+  const logoL = OX;
+  const logoR = OX + (ch2.length ? ch2[ch2.length-1].x + 60 : 0);
+  const logoT = (BL - capH/2) - S_H/2;
+  const logoB = BL + capH * 0.28;
+
+  const logoW = logoR - logoL;
+  const logoH = logoB - logoT;
+
+  // Force square: use the larger dimension, add generous equal padding
+  const PAD  = Math.max(logoW, logoH) * 0.55;
+  const side = Math.max(logoW, logoH) + PAD * 2;
+  const boxW = side;
+  const boxH = side;
+  const offX = logoL - (side - logoW) / 2;
+  const offY = logoT - (side - logoH) / 2;
+
+  const ex = document.createElement('canvas');
+  ex.width  = Math.round(boxW * EXPORT_SCALE);
+  ex.height = Math.round(boxH * EXPORT_SCALE);
+  const ec  = ex.getContext('2d');
+  ec.scale(EXPORT_SCALE, EXPORT_SCALE);
+
+  // Background
+  ec.fillStyle = '#06080E';
+  ec.fillRect(0, 0, boxW, boxH);
+
+  // Ambient radial
+  const g = ec.createRadialGradient(boxW/2,boxH/2,0,boxW/2,boxH/2,boxW*.7);
+  g.addColorStop(0,'rgba(10,20,60,.36)'); g.addColorStop(1,'rgba(6,8,14,0)');
+  ec.fillStyle=g; ec.fillRect(0,0,boxW,boxH);
+
+  // S glyph — re-render centred in the export box
+  const eCX = (OX + SZW/2) - offX;
+  const eCY = BL - capH/2  - offY;
+
+  function drawSEx(aScale,lw){
+    for(let i=0;i<N_ROWS;i++){
+      const p=i/(N_ROWS-1);
+      const y=eCY-S_H/2+p*S_H;
+      const xSp=eCX-SPINE*Math.sin(2*Math.PI*p);
+      const env=Math.sin(p*Math.PI);
+      const lobe=Math.pow(Math.abs(Math.sin(2*Math.PI*p)),2.2);
+      const sw=SEG_W*(.52+.48*Math.sqrt(env));
+      const wa=W_AMP*(.28+.72*env);
+      const a=aScale*(.48+.52*lobe);
+      const freq=W_BASE+.28*Math.sin(p*4.7+1.3);
+      const col=getCol(p);
+      ec.beginPath();
+      for(let j=0;j<50;j++){
+        const t=j/49,px=xSp-sw/2+t*sw;
+        const py=y+wa*Math.sin(freq*Math.PI*2*t+p*9.2+T*1.85+i*.04);
+        j?ec.lineTo(px,py):ec.moveTo(px,py);
+      }
+      ec.strokeStyle=rgba(col,a); ec.lineWidth=lw*(.45+.55*env); ec.stroke();
+    }
+  }
+  [{b:10,a:.35},{b:5,a:.24},{b:2,a:.17},{b:.8,a:.11}].forEach(({b,a})=>{
+    ec.save();ec.filter=`blur(${b}px)`;ec.globalAlpha=a;drawSEx(0.92,0.85);ec.restore();
+  });
+  drawSEx(0.92,0.85);
+
+  // Text
+  const tOX = OX - offX;
+  const tBL = BL - offY;
+  ec.font=F1; ec.fillStyle='#F0F4FF';
+  for(const{ch,x} of ch1) ec.fillText(ch,tOX+x,tBL);
+  ec.font=F2; ec.fillStyle='#00C8FF';
+  for(const{ch,x} of ch2) ec.fillText(ch,tOX+x,tBL);
+
+  const a=document.createElement('a');
+  a.download='scenedub-logo.png';
+  a.href=ex.toDataURL('image/png');
+  a.click();
+  flash('Downloaded ✓');
+}
+function copyP(){
+  navigator.clipboard.writeText('Scenedub.ai — Audiowide font, waveform-S mark (S_H=capH×1.65), full-viewport canvas.').then(()=>flash('Copied ✓'));
+}
+function flash(m){
+  const el=document.getElementById('msg');
+  el.textContent=m;
+  setTimeout(()=>el.textContent='',2400);
+}
+
+function dlS(){
+  const EXPORT_SCALE = 4;
+  // Square canvas: S zone + generous padding on all sides
+  const PAD  = S_H * 0.65;
+  const side = S_H + PAD * 2;
+
+  const ex = document.createElement('canvas');
+  ex.width  = Math.round(side * EXPORT_SCALE);
+  ex.height = Math.round(side * EXPORT_SCALE);
+  const ec  = ex.getContext('2d');
+  ec.scale(EXPORT_SCALE, EXPORT_SCALE);
+
+  // Same dark background
+  ec.fillStyle = '#06080E';
+  ec.fillRect(0, 0, side, side);
+
+  // Ambient radial
+  const g = ec.createRadialGradient(side/2,side/2,0,side/2,side/2,side*.55);
+  g.addColorStop(0,'rgba(10,20,60,.40)'); g.addColorStop(1,'rgba(6,8,14,0)');
+  ec.fillStyle=g; ec.fillRect(0,0,side,side);
+
+  // S centred in the square
+  const cx = side / 2;
+  const cy = side / 2;
+
+  function drawSEx(aScale,lw){
+    for(let i=0;i<N_ROWS;i++){
+      const p=i/(N_ROWS-1);
+      const y=cy-S_H/2+p*S_H;
+      const xSp=cx-SPINE*Math.sin(2*Math.PI*p);
+      const env=Math.sin(p*Math.PI);
+      const lobe=Math.pow(Math.abs(Math.sin(2*Math.PI*p)),2.2);
+      const sw=SEG_W*(.52+.48*Math.sqrt(env));
+      const wa=W_AMP*(.28+.72*env);
+      const a=aScale*(.48+.52*lobe);
+      const freq=W_BASE+.28*Math.sin(p*4.7+1.3);
+      const col=getCol(p);
+      ec.beginPath();
+      for(let j=0;j<50;j++){
+        const t=j/49,px=xSp-sw/2+t*sw;
+        const py=y+wa*Math.sin(freq*Math.PI*2*t+p*9.2+T*1.85+i*.04);
+        j?ec.lineTo(px,py):ec.moveTo(px,py);
+      }
+      ec.strokeStyle=rgba(col,a); ec.lineWidth=lw*(.45+.55*env); ec.stroke();
+    }
+  }
+
+  // Bloom passes
+  [{b:10,a:.35},{b:5,a:.24},{b:2,a:.17},{b:.8,a:.11}].forEach(({b,a})=>{
+    ec.save();ec.filter=`blur(${b}px)`;ec.globalAlpha=a;drawSEx(0.92,0.85);ec.restore();
+  });
+  // Sharp layer
+  drawSEx(0.92,0.85);
+
+  const a=document.createElement('a');
+  a.download='scenedub-S-mark.png';
+  a.href=ex.toDataURL('image/png');
+  a.click();
+  flash('S mark downloaded ✓');
+}
+</script>
+</body>
+</html>
